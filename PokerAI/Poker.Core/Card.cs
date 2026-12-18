@@ -8,7 +8,7 @@ namespace Poker.Core
     // Even though a 2+2 approach would be better for the evaluator I am building (7 card), I am going to change the classic 5 card evaluator (cactus kev) to achieve this
     // My aim with doing so is to learn about the 32 bit encoding of cards and sice I used this same technique in my chess engine, I feel like I will be more comfortable with this
 
-    // Here's how the encoding works:
+    // Here's how the 32 bit encoding works:
     // Each card is represented by a 32 bit integer. These 32 bits include all the information about the cards.
     // The first 8 bits represent the prime number linked with the rank of the card.Each rank is assigned a unique prime number (2,3,5,7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
     // The next 4 bits represent the rank of the card (2-14, where 2 = 2, 3 = 3, ..., 11=Jack, 12=Queen, 13=King, 14=Ace)
