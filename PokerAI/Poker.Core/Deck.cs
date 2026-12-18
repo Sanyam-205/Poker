@@ -7,8 +7,10 @@ namespace Poker.Core
 {
     public static class Deck
     {
-        public static int numberofCards = 5;
+        public static int numberofCards = 7;
         public static Card[] dealtCards = new Card[numberofCards];
+
+        
         public static Card[] customDealtCards = new Card[numberofCards];
         public static Card[] CardDeck = new Card[52];
         private static int cardDeckIndex = 0;
@@ -53,15 +55,19 @@ namespace Poker.Core
         {
             Card customCard1 = new Card(Rank.Two,   Suit.Heart);
             Card customCard2 = new Card(Rank.Four,  Suit.Heart);
-            Card customCard3 = new Card(Rank.Three, Suit.Club);
-            Card customCard4 = new Card(Rank.Three,  Suit.Spade);
+            Card customCard3 = new Card(Rank.Two, Suit.Club);
+            Card customCard4 = new Card(Rank.Two,  Suit.Spade);
             Card customCard5 = new Card(Rank.Three,  Suit.Heart);
+            Card customCard6 = new Card(Rank.Ace, Suit.Diamond);
+            Card customCard7 = new Card(Rank.Ace, Suit.Spade);
 
-            customDealtCards[0] = customCard1;
-            customDealtCards[1] = customCard2;
-            customDealtCards[2] = customCard3;
-            customDealtCards[3] = customCard4;
-            customDealtCards[4] = customCard5;
+            dealtCards[0] = customCard1;
+            dealtCards[1] = customCard2;
+            dealtCards[2] = customCard3;
+            dealtCards[3] = customCard4;
+            dealtCards[4] = customCard5;
+            dealtCards[5] = customCard6;
+            dealtCards[6] = customCard7;
 
         }
 

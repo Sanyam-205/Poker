@@ -4,6 +4,8 @@ using System.Text;
 
 namespace Poker.Core
 {
+
+
     // Royal Flush .................
     // Straight Flush...............
     // Four of a Kind
@@ -24,47 +26,8 @@ namespace Poker.Core
     // To check for duplicates, we can use the bitwise AND operator on the prime value of each card.
 
     // 3 bits unused, 13 bits for rank mask, 4 bits for suit, 4 bits for rank, 8 bits for prime number. 
-    public static class HandEvaluator
+    public  class HandEvaluator
     {
-
-        public enum HandResult
-        {
-            High_Card = 0,
-            Pair = 1,
-            Two_Pair = 2,
-            Three_Kind = 3,
-            Straight = 4,
-            Flush = 5,
-            Full_House = 6,
-            Four_Kind = 7,
-            Straight_Flush = 8,
-            Royal_Flush = 9
-
-        }
-
-        private static readonly ulong[] straightMask = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-            0b1111100000000, // Ace High
-            0b111110000000, // King High
-            0b11111000000, // Queen High
-            0b1111100000, // Jack High
-            0b111110000, // 10 High
-            0b11111000, // 9 High
-            0b1111100, // 8 High
-            0b111110, // 7 High
-            0b11111, // 6 High
-            0b1000000001111  // 5 High or Ace low
-        };
-        private static bool isAceHigh = false;
-
-        // We use two parallel arrays. In PrimeProducts we store the products of all possible combinations of prime numbers. 
-        // In PrimeResults, we store the corresponding hand result to that particular prime product. 
-        // Must be sorted because we will be doing binary search and binary search only works on sorted elements.
-        // For example, if a hand is 2-2-2-3-3. Then prime product for this particular pair of cards will be 2*2*2*3*3 = 72. So we will store 72 in PrimeProducts and at that corresponding index in PrimeResults array, we will store the hand result which is Full_House.
-        // 4888 -> Prime results that is duplicates
-        // 1287 -> High card results.
-        // We store both the prime and high card results inside these arrays.
-        //private static readonly int[] PrimeProducts = new int[6175];
-        //private static readonly HandResult[] PrimeResults = new HandResult[6175];
 
         #region results
         // Auto-generated lookup table
@@ -1726,13 +1689,55 @@ HandResult.Four_Kind,
         #endregion
 
 
+        public enum HandResult
+        {
+            High_Card = 0,
+            Pair = 1,
+            Two_Pair = 2,
+            Three_Kind = 3,
+            Straight = 4,
+            Flush = 5,
+            Full_House = 6,
+            Four_Kind = 7,
+            Straight_Flush = 8,
+            Royal_Flush = 9
+
+        }
+
+        private static readonly ulong[] straightMask = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+            0b1111100000000, // Ace High
+            0b111110000000, // King High
+            0b11111000000, // Queen High
+            0b1111100000, // Jack High
+            0b111110000, // 10 High
+            0b11111000, // 9 High
+            0b1111100, // 8 High
+            0b111110, // 7 High
+            0b11111, // 6 High
+            0b1000000001111  // 5 High or Ace low
+        };
+        //private static bool isAceHigh = false;
+
+        // We use two parallel arrays. In PrimeProducts we store the products of all possible combinations of prime numbers. 
+        // In PrimeResults, we store the corresponding hand result to that particular prime product. 
+        // Must be sorted because we will be doing binary search and binary search only works on sorted elements.
+        // For example, if a hand is 2-2-2-3-3. Then prime product for this particular pair of cards will be 2*2*2*3*3 = 72. 
+        //So we will store 72 in PrimeProducts and at that corresponding index in PrimeResults array, we will store the hand result which is Full_House.
+        // 4888 -> Prime results that is duplicates
+        // 1287 -> High card results.
+        // We store both the prime and high card results inside these arrays.
+        //private static readonly int[] PrimeProducts = new int[6175];
+        //private static readonly HandResult[] PrimeResults = new HandResult[6175];
+
+
+
         private static HandResult handResult; // Default value for handResult. If no hand is found, it will remain -1.
 
-        public static int[] ResultArray = new int[100]; // Array to store the results of each round. Each hand result will be stored in the array. This will be used later for analyzing the hand result and maybe as training data.
+        public static Enum[] ResultArray = new Enum[100]; // Array to store the results of each round. Each hand result will be stored in the array. This will be used later for analyzing the hand result and maybe as training data.
         //=======================================================================
         // Array declared at size 100 for now. CHANGE LATER!!!!!!!!!!
         //=======================================================================
-        public static string EvaluateHand(Card[] hand)
+        public Enum EvaluateHand(Card[] hand)
         {
             int sameSuit = hand[0].Value & hand[1].Value & hand[2].Value & hand[3].Value & hand[4].Value & Card.suitMask;
 
@@ -1780,7 +1785,7 @@ HandResult.Four_Kind,
             //Console.WriteLine($"isFlush = {CheckForFlush(sameSuit)}");
 
 
-            if (isFlush && isStraight && isAceHigh) // royal flush
+            if (isFlush && isStraight && (ulong)rankCheck == straightMask[19]) // royal flush
             {
                 //Console.WriteLine("Royal Flush");
                 handResult = HandResult.Royal_Flush; // DO LATER
@@ -1822,6 +1827,7 @@ HandResult.Four_Kind,
                 }
                 else
                 {
+                    throw new Exception("Error in hand evaluator.");
                     // Error. Should not happen.
                 }
 
@@ -1845,9 +1851,74 @@ HandResult.Four_Kind,
             // to check for a sequence, we can use the bitwise AND operator on the rankCheck value and the straightFlushes array. If the result is not 0, then we have a straight or a straight flush. If the result is 0, then we don't have a straight or a straight flush.
 
 
-            return (handResult.ToString());
+            return (handResult);
         }
 
+
+        public int EvaluateCurrentHand(Card[] hand)
+        {
+            EvaluateHand(hand);
+            //currentBestHand = (int)handResult;
+            return (int)handResult;
+        }
+
+        public string Evaluate7cardHand(Card[] hand)
+        {
+            // Evaluate all possible 5-card combinations from the 7-card hand and determine the best hand result.
+            int bestHandScore = -1;
+            HandResult bestHandResult = HandResult.High_Card;
+            // Generate all combinations of 5 cards from the 7-card hand
+            Card[,] combos = new Card[21, 5] {
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
+            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[0], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
+            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
+            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            };
+            Card[] currentHand = new Card[5];
+            Card[] currentBestHand = new Card[5];
+
+            for (int i = 0; i < 21; i++)
+            {
+                for (int j = 0; j < 5; j++)
+                {
+                    currentHand[j] = combos[i, j];
+                }
+
+                int currentHandScore = EvaluateCurrentHand(currentHand);
+                if (currentHandScore > bestHandScore)
+                {
+                    bestHandScore = currentHandScore;
+                    bestHandResult = handResult;
+                    currentBestHand = (Card[])currentHand.Clone(); // Store the best hand found so far   
+                }
+
+            }
+
+            return $"Best hand result: {bestHandResult}, " +
+                $"Best hand score: {bestHandScore}, " +
+                $"\nBest hand cards: {currentBestHand[0].Suit} {currentBestHand[0].Rank}, {currentBestHand[1].Suit} {currentBestHand[1].Rank}, {currentBestHand[2].Suit} {currentBestHand[2].Rank}, {currentBestHand[3].Suit} {currentBestHand[3].Rank}, {currentBestHand[4].Suit} {currentBestHand[4].Rank}";
+                
+
+
+
+        }
         private static bool CheckForFlush(int sameSuit)
         {
             //Console.WriteLine(sameSuit);
@@ -1887,7 +1958,7 @@ HandResult.Four_Kind,
                     else if (MSBValue == 19 && (ulong)rankCheck == straightMask[19]) // Ace has MSB of 19 on two occassions
                     {
                         //Console.WriteLine("Ace high Straight found");
-                        isAceHigh = true;
+                        //isAceHigh = true;
                         
                         return true;
                         // ACE HIGH STRAIGHT
@@ -1896,6 +1967,7 @@ HandResult.Four_Kind,
                     {
                         //Console.WriteLine("Ace low Straight found");
                         return true;
+
                         // ACE LOW STRAIGHT
                     }
 
