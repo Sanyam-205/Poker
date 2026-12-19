@@ -32,7 +32,7 @@ namespace Poker.Core
         #region results
         // Auto-generated lookup table
 
-        private static readonly int[] PrimeProducts = new int[6175] {
+        private static readonly int[] PrimeProducts = [
         48,         72,         80,        108,        112,        120,        162,        168,        176,        180,
        200,        208,        252,        264,        270,        272,        280,        300,        304,        312,
        368,        378,        392,        396,        405,        408,        420,        440,        450,        456,
@@ -651,8 +651,8 @@ namespace Poker.Core
   52307677,   52929647,   53689459,   53939969,   54350669,   55915103,   57962561,   58098991,   58651771,   59771317,
   60226417,   61959979,   64379963,   64992503,   66233081,   66737381,   71339959,   73952233,   76840601,   79052387,
   81947069,   85147693,   87598591,   94352849,  104553157,
-};
-        private static readonly HandResult[] PrimeResults = new HandResult[6175] {
+        ];
+        private static readonly HandResult[] PrimeResults = [ 
 HandResult.Four_Kind, HandResult.Full_House, HandResult.Four_Kind, HandResult.Full_House, HandResult.Four_Kind, HandResult.Three_Kind,
 HandResult.Four_Kind, HandResult.Three_Kind, HandResult.Four_Kind, HandResult.Two_Pair, HandResult.Full_House, HandResult.Four_Kind,
 HandResult.Two_Pair, HandResult.Three_Kind, HandResult.Three_Kind, HandResult.Four_Kind, HandResult.Three_Kind, HandResult.Two_Pair,
@@ -1683,7 +1683,7 @@ HandResult.Full_House, HandResult.Four_Kind, HandResult.Three_Kind, HandResult.T
 HandResult.Three_Kind, HandResult.Four_Kind, HandResult.Full_House, HandResult.Two_Pair, HandResult.Two_Pair, HandResult.Three_Kind,
 HandResult.Four_Kind, HandResult.Three_Kind, HandResult.Four_Kind, HandResult.Full_House, HandResult.Four_Kind, HandResult.Full_House,
 HandResult.Four_Kind,
-};
+        ];
 
 
         #endregion
@@ -1731,13 +1731,13 @@ HandResult.Four_Kind,
 
 
 
-        private static HandResult handResult; // Default value for handResult. If no hand is found, it will remain -1.
+        private HandResult handResult; // Default value for handResult. If no hand is found, it will remain -1.
 
         public static Enum[] ResultArray = new Enum[100]; // Array to store the results of each round. Each hand result will be stored in the array. This will be used later for analyzing the hand result and maybe as training data.
         //=======================================================================
         // Array declared at size 100 for now. CHANGE LATER!!!!!!!!!!
         //=======================================================================
-        public Enum EvaluateHand(Card[] hand)
+        public HandEvaluation EvaluateHand(Card[] hand)
         {
             int sameSuit = hand[0].Value & hand[1].Value & hand[2].Value & hand[3].Value & hand[4].Value & Card.suitMask;
 
@@ -1825,11 +1825,11 @@ HandResult.Four_Kind,
                 {
                     handResult = PrimeResults[index]; 
                 }
-                else
-                {
-                    throw new Exception("Error in hand evaluator.");
-                    // Error. Should not happen.
-                }
+                // else
+                // {
+                //     throw new Exception("Error in hand evaluator.");
+                //     // Error. Should not happen.
+                // }
 
             }
 
@@ -1851,48 +1851,92 @@ HandResult.Four_Kind,
             // to check for a sequence, we can use the bitwise AND operator on the rankCheck value and the straightFlushes array. If the result is not 0, then we have a straight or a straight flush. If the result is 0, then we don't have a straight or a straight flush.
 
 
-            return (handResult);
+            int[] kickerValues = EvaluateKicker(hand);
+            return new HandEvaluation(handResult, (int)handResult, hand, kickerValues);
+
         }
 
 
-        public int EvaluateCurrentHand(Card[] hand)
+        public int[] EvaluateKicker(Card[] hand)
         {
-            EvaluateHand(hand);
+
+            HandResult handresult = handResult;
+            int[] descendingRanks = new int[5];
+            int[] kickerValues = new int[5];
+
+            // if(handresult == HandResult.Straight_Flush || handresult == HandResult.Straight)
+            // {
+            //     if ((hand[0].Rank | hand[1].Rank | hand[2].Rank | hand[3].Rank | hand[4].Rank) == Rank.Ace && (hand[0].Rank | hand[1].Rank | hand[2].Rank | hand[3].Rank | hand[4].Rank) == Rank.Five) // Ace low
+            //     {
+            //         kickerValues = new int[] {5,4,3,2,14};
+            //     }
+            //     else
+            //     {
+            //         descendingRanks = hand.Select(card => (int)card.Rank).OrderByDescending(rank => rank).ToArray();
+            //         kickerValues = (int[])descendingRanks.Clone();
+            //     }
+            // }
+            if (handresult == HandResult.Straight_Flush || handresult == HandResult.Straight ||handresult == HandResult.Flush || handresult == HandResult.Royal_Flush || handresult == HandResult.High_Card)
+            {
+                descendingRanks = hand.Select(card => (int)card.Rank).OrderByDescending(rank => rank).ToArray();
+                kickerValues = (int[])descendingRanks.Clone();
+                // Console.WriteLine($"Kicker values for {handresult} from EvaluateKicker = {string.Join(", ", kickerValues)}");
+            }
+
+            //sorting the hand ranking for hands that are dependent on cards of same rank.
+            else if (handresult == HandResult.Pair || handresult == HandResult.Two_Pair || handresult == HandResult.Three_Kind || handresult == HandResult.Full_House || handresult == HandResult.Four_Kind)
+            {
+            //Here, sorting by using descending order of rank does not work becase cards of same rank appear first in the pecking order.
+            //So, in the descending order array, the cards that appear first should be the ones that have the most number of duplicates. 
+            //For example, if the hand is 2-2-2-3-4, then the descending order array should be 2,2,2,3,4 instead of 4,3,2,2,2. So we will have to sort the array based on the number of duplicates first and then by rank in descending order.
+
+                descendingRanks = hand.Select(card => (int)card.Rank).OrderByDescending(rank => rank).ToArray();
+                kickerValues = (int[])descendingRanks.Clone();
+
+                // Sorting the kickerValues array based on the number of duplicates first and then by rank in descending order.
+                kickerValues = kickerValues.OrderByDescending(rank => hand.Count(card => (int)card.Rank == rank)).ThenByDescending(rank => rank).ToArray();
+            }
             //currentBestHand = (int)handResult;
-            return (int)handResult;
+
+            if(kickerValues[0] == 14 && kickerValues[1] == 5 && kickerValues[2] == 4 && kickerValues[3] == 3 && kickerValues[4] == 2) // Ace low check
+            {
+                kickerValues = [5, 4, 3, 2, 14 ];
+            }
+            return kickerValues;
         }
 
-        public string Evaluate7cardHand(Card[] hand)
+        public HandEvaluation Evaluate7cardHand(Card[] hand)
         {
             // Evaluate all possible 5-card combinations from the 7-card hand and determine the best hand result.
             int bestHandScore = -1;
             HandResult bestHandResult = HandResult.High_Card;
             // Generate all combinations of 5 cards from the 7-card hand
             Card[,] combos = new Card[21, 5] {
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[1], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
-            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[0], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5]},
-            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[6]},
-            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[1], Deck.dealtCards[2], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[1], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
-            {Deck.dealtCards[2], Deck.dealtCards[3], Deck.dealtCards[4], Deck.dealtCards[5], Deck.dealtCards[6]},
+            {hand[0], hand[1], hand[2], hand[3], hand[4]},
+            {hand[0], hand[1], hand[2], hand[3], hand[5]},
+            {hand[0], hand[1], hand[2], hand[3], hand[6]},
+            {hand[0], hand[1], hand[2], hand[4], hand[5]},
+            {hand[0], hand[1], hand[2], hand[4], hand[6]},
+            {hand[0], hand[1], hand[2], hand[5], hand[6]},
+            {hand[0], hand[1], hand[3], hand[4], hand[5]},
+            {hand[0], hand[1], hand[3], hand[4], hand[6]},
+            {hand[0], hand[1], hand[3], hand[5], hand[6]},
+            {hand[0], hand[1], hand[4], hand[5], hand[6]},
+            {hand[0], hand[2], hand[3], hand[4], hand[5]},
+            {hand[0], hand[2], hand[3], hand[4], hand[6]},
+            {hand[0], hand[2], hand[3], hand[5], hand[6]},
+            {hand[0], hand[2], hand[4], hand[5], hand[6]},
+            {hand[0], hand[3], hand[4], hand[5], hand[6]},
+            {hand[1], hand[2], hand[3], hand[4], hand[5]},
+            {hand[1], hand[2], hand[3], hand[4], hand[6]},
+            {hand[1], hand[2], hand[3], hand[5], hand[6]},
+            {hand[1], hand[2], hand[4], hand[5], hand[6]},
+            {hand[1], hand[3], hand[4], hand[5], hand[6]},
+            {hand[2], hand[3], hand[4], hand[5], hand[6]},
             };
             Card[] currentHand = new Card[5];
             Card[] currentBestHand = new Card[5];
+            int[] kickerValues;
 
             for (int i = 0; i < 21; i++)
             {
@@ -1901,20 +1945,94 @@ HandResult.Four_Kind,
                     currentHand[j] = combos[i, j];
                 }
 
-                int currentHandScore = EvaluateCurrentHand(currentHand);
-                if (currentHandScore > bestHandScore)
+                // int currentHandScore = EvaluateCurrentHand(currentHand);
+                HandEvaluation currentEvaluation = EvaluateHand(currentHand);
+
+                int currentHandScore = currentEvaluation.handScore;
+                int[] currentHandKicker = currentEvaluation.kickerCards;
+
+                bool hasBetterKicker = false;
+                // Console.WriteLine($"CurrentHandKicker = {currentHandKicker[0]}, {currentHandKicker[1]}, {currentHandKicker[2]}, {currentHandKicker[3]}, {currentHandKicker[4]}");
+                int[] bestHandKicker = EvaluateHand(currentBestHand).kickerCards;
+                
+                for(int k = 0 ; k < 5; k++)
+                {
+                    if(currentHandKicker[k] > bestHandKicker[k])
+                    {
+                        hasBetterKicker = true;
+                        break;
+                    }
+                    else if (currentHandKicker[k] < bestHandKicker[k])
+                    {
+                        hasBetterKicker = false;
+                        break;
+                    }
+                }
+
+
+                if (currentHandScore > bestHandScore || (currentHandScore == bestHandScore && hasBetterKicker))//currentHandScore > bestHandScore then update, also check for tie breaker using kicker cards. If currentHandScore == bestHandScore, then check for kicker.
+                //How to check for kicker? EvaluateKicker on both hands? But EvaluateKicker returns an array, so we compare each element one by one. If currentHandKicker[i] > bestHandKicker[i], then update. If currentHandKicker[i] < bestHandKicker[i], then do not update. If currentHandKicker[i] == bestHandKicker[i], then continue to next element. If all elements are equal, then do not update.
                 {
                     bestHandScore = currentHandScore;
                     bestHandResult = handResult;
                     currentBestHand = (Card[])currentHand.Clone(); // Store the best hand found so far   
                 }
 
-            }
+                else
+                {
+                    currentBestHand = (currentBestHand != null) ? currentBestHand : (Card[])currentHand.Clone(); // Store the best hand found so far
+                }
 
-            return $"Best hand result: {bestHandResult}, " +
-                $"Best hand score: {bestHandScore}, " +
-                $"\nBest hand cards: {currentBestHand[0].Suit} {currentBestHand[0].Rank}, {currentBestHand[1].Suit} {currentBestHand[1].Rank}, {currentBestHand[2].Suit} {currentBestHand[2].Rank}, {currentBestHand[3].Suit} {currentBestHand[3].Rank}, {currentBestHand[4].Suit} {currentBestHand[4].Rank}";
+            }
+            // currentBestHand = currentBestHand.OrderByDescending(card => card.Rank).ToArray(); // Sort the best hand in descending order of rank
+
+            // Console.WriteLine($"CurrentBestHand = {currentBestHand[0].Suit} {currentBestHand[0].Rank}, {currentBestHand[1].Suit} {currentBestHand[1].Rank}, {currentBestHand[2].Suit} {currentBestHand[2].Rank}, {currentBestHand[3].Suit} {currentBestHand[3].Rank}, {currentBestHand[4].Suit} {currentBestHand[4].Rank}");
+
+
+            kickerValues = EvaluateHand(currentBestHand).kickerCards;
+
+
+            // if( currentBestHand[0].Rank == Rank.Ace && currentBestHand[1].Rank == Rank.Five && (bestHandResult == HandResult.Straight || bestHandResult == HandResult.Straight_Flush)) // Ace low check
+            // {
+            //     kickerValues = new int[] { 5, 4, 3, 2, 14 };
+            // }
+            // else
+            // {
+
+                // EvaluateHand(currentBestHand); // Evaluate the best hand found to get the kicker values
+
+                // Console.WriteLine($"Kicker Values = {kickerValues[0]}, {kickerValues[1]}, {kickerValues[2]}, {kickerValues[3]}, {kickerValues[4]}");
+
                 
+            // }
+
+
+            //return $"Best hand result: {bestHandResult}, " +
+            //    $"Best hand score: {bestHandScore}, " +
+            //    $"\nBest hand cards: {currentBestHand[0].Suit} {currentBestHand[0].Rank}, {currentBestHand[1].Suit} {currentBestHand[1].Rank}, {currentBestHand[2].Suit} {currentBestHand[2].Rank}, {currentBestHand[3].Suit} {currentBestHand[3].Rank}, {currentBestHand[4].Suit} {currentBestHand[4].Rank}";
+
+
+            /* For kicker card.
+             
+                if(bestHandResult = HandResult.Straight_Flush | bestHandResult = HandResult.Straight | bestHandResult = HandResult.Flush | bestHandResult = HandResult.Royal_Flush)
+                {
+                    int[] ascendingRanks = currentBestHand.Select(card => (int)card.Rank).OrderBy(rank => rank).ToArray();
+                }
+
+             
+             */
+
+            // Sorting the hand ranking for hands that are not dependent on cards of same rank.
+            
+
+
+            return new HandEvaluation
+            {
+                handResult = bestHandResult,
+                handScore = bestHandScore,
+                bestCards = currentBestHand,
+                kickerCards = kickerValues
+            };
 
 
 
