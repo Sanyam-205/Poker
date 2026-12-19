@@ -7,9 +7,22 @@ class Program
 {
     static void Main()
     {
-        //Deck.PopulateDeck();
-        //Deck.ShuffleDeck();
+        Deck.PopulateDeck();
+        Deck.ShuffleDeck();
         HandEvaluator handEvaluator = new HandEvaluator();
+
+        Deck.DealCustomCards(7);
+        // Deck.DealCards(7);
+        foreach(Card card in Deck.dealtCards)
+        {
+            Console.Write(card.Rank + " of " + card.Suit + ", ");  
+        }
+        Console.WriteLine("\n" + handEvaluator.Evaluate7cardHand(Deck.dealtCards).handResult);
+        foreach(int kicker in handEvaluator.Evaluate7cardHand(Deck.dealtCards).kickerCards)
+        {
+            Console.Write(kicker + ", ");
+        }
+
 
         //Deck.DealCards(7);
         //handEvaluator.Evaluate7cardHand(Deck.dealtCards);
@@ -212,23 +225,23 @@ class Program
 
 
         #region logging
-        Deck.PopulateDeck();
-        for (int i = 6677; i < 10001; i++)
-        {
-            Deck.ShuffleDeck();
-            Deck.DealCards(7);
-            string path = @"D:\Poker\PokerAI\Poker.Core\7CardTestResult.txt";
-            using (StreamWriter writer = new StreamWriter(path, true))
-            {
-                foreach (Card card in Deck.dealtCards)
-                {
-                    writer.WriteLine(card.Rank + " of " + card.Suit);
-                }
-                writer.WriteLine($"Result of hand {i}: {handEvaluator.Evaluate7cardHand(Deck.dealtCards)} \n");
-            }
-        }
-        Console.WriteLine("Test finished!");
-        Console.ReadKey();
+        //Deck.PopulateDeck();
+        //for (int i = 6677; i < 10001; i++)
+        //{
+        //    Deck.ShuffleDeck();
+        //    Deck.DealCards(7);
+        //    string path = @"D:\Poker\PokerAI\Poker.Core\7CardTestResult.txt";
+        //    using (StreamWriter writer = new StreamWriter(path, true))
+        //    {
+        //        foreach (Card card in Deck.dealtCards)
+        //        {
+        //            writer.WriteLine(card.Rank + " of " + card.Suit);
+        //        }
+        //        writer.WriteLine($"Result of hand {i}: {handEvaluator.Evaluate7cardHand(Deck.dealtCards)} \n");
+        //    }
+        //}
+        //Console.WriteLine("Test finished!");s
+        //Console.ReadKey();
         #endregion
 
 
