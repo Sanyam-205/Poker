@@ -53,37 +53,37 @@ namespace Poker.Core
 
         public static void DealCustomCards(int numberOfCustomCards)
         {
-            Card customCard1 = new Card(Rank.Three,      Suit.Heart);
-            Card customCard2 = new Card(Rank.Ace,      Suit.Heart);
-            Card customCard3 = new Card(Rank.King,     Suit.Heart);
-            Card customCard4 = new Card(Rank.Jack,     Suit.Heart);
-            Card customCard5 = new Card(Rank.Six,    Suit.Heart);
-            Card customCard6 = new Card(Rank.Two,    Suit.Heart);
-            Card customCard7 = new Card(Rank.Four,     Suit.Heart);
+            Card customCard1 = new Card(Rank.Three,      Suit.Spade);
+            Card customCard2 = new Card(Rank.Three,      Suit.Club);
+            Card customCard3 = new Card(Rank.Seven,     Suit.Spade);
+            Card customCard4 = new Card(Rank.Queen,     Suit.Club);
+            Card customCard5 = new Card(Rank.Ten,    Suit.Heart);
+            Card customCard6 = new Card(Rank.Two,    Suit.Spade);
+            Card customCard7 = new Card(Rank.Five,     Suit.Club);
               
             Card customCard11 = new Card(Rank.Three,   Suit.Heart);
             Card customCard12 = new Card(Rank.Five,    Suit.Spade);
             Card customCard13 = new Card(Rank.Ten,     Suit.Club);
             Card customCard14 = new Card(Rank.Ace,     Suit.Spade);
-            Card customCard15 = new Card(Rank.Two,     Suit.Heart);
+            Card customCard15 = new Card(Rank.Jack,     Suit.Heart);
             Card customCard16 = new Card(Rank.Queen,   Suit.Diamond);
-            Card customCard17 = new Card(Rank.Four,    Suit.Spade);
+            Card customCard17 = new Card(Rank.King,    Suit.Spade);
 
-            dealtCards[0] = customCard1;
-            dealtCards[1] = customCard2;
-            dealtCards[2] = customCard3;
-            dealtCards[3] = customCard4;
-            dealtCards[4] = customCard5;
-            dealtCards[5] = customCard6;
-            dealtCards[6] = customCard7;
+            //dealtCards[0] = customCard1;
+            //dealtCards[1] = customCard2;
+            //dealtCards[2] = customCard3;
+            //dealtCards[3] = customCard4;
+            //dealtCards[4] = customCard5;
+            //dealtCards[5] = customCard6;
+            //dealtCards[6] = customCard7;
 
-            // dealtCards[0] = customCard11;
-            // dealtCards[1] = customCard12;
-            // dealtCards[2] = customCard13;
-            // dealtCards[3] = customCard14;
-            // dealtCards[4] = customCard15;
-            // dealtCards[5] = customCard16;
-            // dealtCards[6] = customCard17;
+             dealtCards[0] = customCard11;
+            dealtCards[1] = customCard12;
+            dealtCards[2] = customCard13;
+            dealtCards[3] = customCard14;
+            dealtCards[4] = customCard15;
+            dealtCards[5] = customCard16;
+            dealtCards[6] = customCard17;
 
         }
 

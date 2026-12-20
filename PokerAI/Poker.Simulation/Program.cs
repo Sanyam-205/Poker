@@ -3,25 +3,103 @@ using System.Numerics;
 using System.IO;
 using Poker.Core;
 using System.Diagnostics;
+using System.Reflection.Metadata;
 class Program
 {
     static void Main()
     {
-        Deck.PopulateDeck();
-        Deck.ShuffleDeck();
-        HandEvaluator handEvaluator = new HandEvaluator();
+        Stopwatch stopwatch = new Stopwatch();
+        stopwatch.Start();
+        for(int i = 0; i < 10000000; i++)
+        {
+            Deck.PopulateDeck();
+            Deck.ShuffleDeck();
+            Deck.DealCards(7);
+            HandEvaluator.Evaluate7CardHand(Deck.dealtCards);
+        }
+        stopwatch.Stop();
+        Console.WriteLine($"Time taken for 10 million evaluations: {stopwatch.ElapsedMilliseconds} ms");
 
-        Deck.DealCustomCards(7);
-        // Deck.DealCards(7);
-        foreach(Card card in Deck.dealtCards)
-        {
-            Console.Write(card.Rank + " of " + card.Suit + ", ");  
-        }
-        Console.WriteLine("\n" + handEvaluator.Evaluate7cardHand(Deck.dealtCards).handResult);
-        foreach(int kicker in handEvaluator.Evaluate7cardHand(Deck.dealtCards).kickerCards)
-        {
-            Console.Write(kicker + ", ");
-        }
+
+
+
+        //Deck.PopulateDeck();
+        //Deck.ShuffleDeck();
+        ;
+
+        //for (int i = 1; i <= 10; i++)
+        //{
+        //    Deck.PopulateDeck();
+        //    Deck.ShuffleDeck();
+        //    Deck.DealCards(7);
+
+        //    HandEvaluation handEvaluation = handEvaluator.Evaluate7cardHand(Deck.dealtCards);
+        //    int score = handEvaluation.HandScore;
+
+        //    int rank = HandEvaluator1.Evaluate7CardHand(Deck.dealtCards);
+        //    int score1 = (int)HandEvaluator1.GetHandResult(rank);
+
+        //    if (score == score1)
+        //    {
+        //        Console.WriteLine("Match found for hand " + i);
+        //    }
+        //    else
+        //    {
+        //        foreach (Card card in Deck.dealtCards)
+        //        {
+        //            Console.Write(card.Rank + " of " + card.Suit + ", ");
+        //        }
+        //        Console.WriteLine($"Mismatch found in hand evaluation for hand {i}:");
+        //        Console.WriteLine($"HandEvaluator score: {score}");
+        //        Console.WriteLine($"HandEvaluator1 score: {score1}");
+
+        //        Console.WriteLine($"Evaluation from HandEvalluator = {handEvaluation.HandResult}");
+
+        //        Console.WriteLine($"Evaluation from HandEvalluator1 = {HandEvaluator1.GetHandResult(rank)}");
+
+        //        Console.WriteLine($"KickerCards {handEvaluation.KickerCards[0]}, {handEvaluation.KickerCards[1]}, {handEvaluation.KickerCards[2]}, {handEvaluation.KickerCards[3]}, {handEvaluation.KickerCards[4]}");
+        //        break;
+        //    }
+        //}
+
+
+
+
+
+
+
+
+        //HandComparer handComparer = new();
+
+        //Deck.DealCustomCards(7);
+        //Deck.DealCards(7);
+
+        //foreach (Card card in Deck.dealtCards)
+        //{
+        //    Console.WriteLine(HandEvaluator1.Evaluate7(Deck.dealtCards));
+
+        //}
+
+        //Console.WriteLine(HandEvaluator1.Evaluate7CardHand(Deck.dealtCards));
+        //foreach(Card card in Deck.dealtCards)
+        //{
+        //    Console.Write(card.Rank + " of " + card.Suit + ", ");
+        //}
+        //int rank = HandEvaluator1.Evaluate7CardHand(Deck.dealtCards);
+        //Console.WriteLine("\n" + HandEvaluator1.GetHandResult(rank));
+        //Console.WriteLine(rank);
+
+
+        //foreach (Card card in Deck.dealtCards)
+        //{
+        //    Console.Write(card.Rank + " of " + card.Suit + ", ");  
+        //}
+        //Console.WriteLine("\n" + handEvaluator.Evaluate7cardHand(Deck.dealtCards).HandResult);
+        //foreach(int kicker in handEvaluator.Evaluate7cardHand(Deck.dealtCards).KickerCards)
+        //{
+        //    Console.Write(kicker + ", ");
+        //}
+
 
 
         //Deck.DealCards(7);
@@ -225,22 +303,44 @@ class Program
 
 
         #region logging
-        //Deck.PopulateDeck();
-        //for (int i = 6677; i < 10001; i++)
+
+        //HandEvaluator handEvaluator = new();
+
+
+        //for (int i = 1; i < 10000; i++)
         //{
+        //    Deck.PopulateDeck();
         //    Deck.ShuffleDeck();
         //    Deck.DealCards(7);
-        //    string path = @"D:\Poker\PokerAI\Poker.Core\7CardTestResult.txt";
+        //    string path = @"D:\Poker\PokerAI\Poker.Core\NewEvaluatorResults.txt";
         //    using (StreamWriter writer = new StreamWriter(path, true))
         //    {
         //        foreach (Card card in Deck.dealtCards)
         //        {
-        //            writer.WriteLine(card.Rank + " of " + card.Suit);
+        //            writer.Write(card.Rank + " of " + card.Suit + ", ");
         //        }
-        //        writer.WriteLine($"Result of hand {i}: {handEvaluator.Evaluate7cardHand(Deck.dealtCards)} \n");
+        //        HandEvaluation handEvaluation = handEvaluator.Evaluate7cardHand(Deck.dealtCards);
+        //        int handScore = handEvaluation.HandScore;
+
+        //        int rank = HandEvaluator1.Evaluate7CardHand(Deck.dealtCards);
+        //        int handScore1 = (int)HandEvaluator1.GetHandResult(rank);
+        //        if (handScore == handScore1)
+        //        {
+        //            writer.WriteLine($"\nResult of hand {i+1}: HandEvaluator = {handScore}, HandEvaluator1 = {handScore1} \n");
+        //        }
+        //        else
+        //        {
+        //            writer.WriteLine($"Mismatch found in hand evaluation for hand {i+1}:");
+        //            writer.WriteLine($"HandEvaluator score: {handScore}");
+        //            writer.WriteLine($"HandEvaluator1 score: {handScore1}");
+        //            writer.WriteLine($"Evaluation from HandEvalluator = {handEvaluation.HandResult}");
+        //            writer.WriteLine($"Evaluation from HandEvalluator1 = {HandEvaluator1.GetHandResult(rank)}");
+        //            writer.WriteLine($"KickerCards {handEvaluation.KickerCards[0]}, {handEvaluation.KickerCards[1]}, {handEvaluation.KickerCards[2]}, {handEvaluation.KickerCards[3]}, {handEvaluation.KickerCards[4]}");
+        //        }
+
         //    }
         //}
-        //Console.WriteLine("Test finished!");s
+        //Console.WriteLine("Test finished!");
         //Console.ReadKey();
         #endregion
 
