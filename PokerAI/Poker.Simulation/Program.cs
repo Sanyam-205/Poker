@@ -8,24 +8,24 @@ class Program
 {
     static void Main()
     {
-        Stopwatch stopwatch = new Stopwatch();
-        stopwatch.Start();
-        for(int i = 0; i < 10000000; i++)
-        {
-            Deck.PopulateDeck();
-            Deck.ShuffleDeck();
-            Deck.DealCards(7);
-            HandEvaluator.Evaluate7CardHand(Deck.dealtCards);
-        }
-        stopwatch.Stop();
-        Console.WriteLine($"Time taken for 10 million evaluations: {stopwatch.ElapsedMilliseconds} ms");
+        //Stopwatch stopwatch = new Stopwatch();
+        //stopwatch.Start();
+        //for(int i = 0; i < 10000000; i++)
+        //{
+        //    Deck.PopulateDeck();
+        //    Deck.ShuffleDeck();
+        //    Deck.DealCards(7);
+        //    HandEvaluator.Evaluate7CardHand(Deck.dealtCards);
+        //}
+        //stopwatch.Stop();
+        //Console.WriteLine($"Time taken for 10 million evaluations: {stopwatch.ElapsedMilliseconds} ms");
 
 
 
 
         //Deck.PopulateDeck();
         //Deck.ShuffleDeck();
-        ;
+        
 
         //for (int i = 1; i <= 10; i++)
         //{
