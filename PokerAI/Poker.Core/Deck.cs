@@ -65,7 +65,7 @@ namespace Poker.Core
             return CardDeck[_cardDeckIndex++];
         }
 
-        public void DrawHoleCards(Span<Player> players) //gives each player one card at a time
+        public void DealHoleCards(Span<Player> players) //gives each player one card at a time
         {
             for (int round = 0; round < 2; round++)
             {
@@ -88,6 +88,13 @@ namespace Poker.Core
             {
                 communityCards[startIndex + i] = Draw();
             }
+        }
+
+        public void DealFullBoard(Span<Card> communityCards)
+        {
+            DealCommunityCards(communityCards, 0, 3); // Flop
+            DealCommunityCards(communityCards, 3, 1); // Turn
+            DealCommunityCards(communityCards, 4, 1); // River
         }
 
 
