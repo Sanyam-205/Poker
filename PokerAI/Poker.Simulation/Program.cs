@@ -9,10 +9,46 @@ class Program
 {
     static void Main()
     {
-        var deck = new Deck();
-        var rng = new Random(88); //Seeded for now to reproduce results
-        var players = new Player[6];
-        var communityCards = new Card[5];
+
+        Deck deck = new Deck();
+        var CommunityCards = new Card[5];
+
+        Player player1 = new Player(playerId: 001, stack: 1000);
+        Player player2 = new Player(playerId: 002, stack: 1000);
+        Player player3 = new Player(playerId: 003, stack: 1000);
+        Player[] players = [player1, player2, player3];
+        int[] winners = new int[3];
+        
+
+        GameState gameState = new GameState(players, winners,deck);
+
+        
+        gameState.StartNewHand();
+        Console.WriteLine($"ActivePlayerIndex = {gameState.ActivePlayerIndex}");
+        Console.WriteLine($"Pot = {gameState.Pot}");
+        Console.WriteLine($"DealerIndex = {gameState.DealerIndex}");
+        // foreach(Card card in CommunityCards)
+        // {
+        //     FormatCard(card);
+        // }
+        // Console.WriteLine($"{gameState.Players[0].HoleCard1}, {gameState.Players[0].HoleCard2}");
+        // Console.WriteLine($"{gameState.Players[1].HoleCard1}, {gameState.Players[1].HoleCard2}");
+        // Console.WriteLine($"{gameState.Players[2].HoleCard1}, {gameState.Players[2].HoleCard2}");
+
+        for(int i = 0; i < gameState.Players.Length; i++)
+        {
+            Console.WriteLine($"\nHole Cards for player {i} =");
+            Console.Write($"{FormatCard(gameState.Players[i].HoleCard1)},");
+            Console.Write($" {FormatCard(gameState.Players[i].HoleCard2)}");
+        }
+
+
+
+
+        // var deck = new Deck();
+        // var rng = new Random(88); //Seeded for now to reproduce results
+        // var players = new Player[6];
+        // var communityCards = new Card[5];
         //Card card1 = new Card(Rank.Ace, Suit.Spade);
         //Card card2 = new Card(Rank.King, Suit.Spade);
         //Card card3 = new Card(Rank.Queen, Suit.Spade);
@@ -20,68 +56,69 @@ class Program
         //Card card5 = new Card(Rank.Ten, Suit.Spade);
         //Card[] communityCards = [card1, card2, card3, card4, card5];
 
-        for (int i = 0; i < players.Length; i++)
-        {
-            players[i] = new Player(playerId: i + 1, stack: 1000);
-        }
+        // for (int i = 0; i < players.Length; i++)
+        // {
+        //     players[i] = new Player(playerId: i + 1, stack: 1000);
+        // }
 
-        // 1. Shuffle & deal
-        deck.ShuffleDeck(rng);
-        deck.DealHoleCards(players);
-        deck.DealFullBoard(communityCards);
+        // // 1. Shuffle & deal
+        // deck.ShuffleDeck(rng);
+        // deck.DealHoleCards(players);
+        // deck.DealFullBoard(communityCards);
 
-        // 2. Print the board
-        Console.Write("Board: ");
-        for (int i = 0; i < communityCards.Length; i++)
-        {  
-            Console.Write($"{FormatCard(communityCards[i])}, ");
-        }
-        Console.WriteLine("\n");
+        // // 2. Print the board
+        // Console.Write("Board: ");
+        // for (int i = 0; i < communityCards.Length; i++)
+        // {  
+        //     Console.Write($"{FormatCard(communityCards[i])}, ");
+        // }
+        // Console.WriteLine("\n");
 
-        // 3. Print each player's hole cards and best 5-card hand
-        Span<Card> sevenCards = stackalloc Card[7];
-        for (int i = 0; i < 5; i++)
-        {
-            sevenCards[i] = communityCards[i];
+        // // 3. Print each player's hole cards and best 5-card hand
+        // Span<Card> sevenCards = stackalloc Card[7];
+        // for (int i = 0; i < 5; i++)
+        // {
+        //     sevenCards[i] = communityCards[i];
 
-        }
+        // }
 
-        //foreach(Card card in sevenCards)
-        //{
-        //    Console.WriteLine(FormatCard(card));
-        //}
+        // //foreach(Card card in sevenCards)
+        // //{
+        // //    Console.WriteLine(FormatCard(card));
+        // //}
 
-        for (int i = 0; i < players.Length; i++)
-        {
-            sevenCards[5] = players[i].HoleCard1;
-            sevenCards[6] = players[i].HoleCard2;
+        // for (int i = 0; i < players.Length; i++)
+        // {
+        //     sevenCards[5] = players[i].HoleCard1;
+        //     sevenCards[6] = players[i].HoleCard2;
 
-            int rank = HandEvaluator.Evaluate7CardHand(sevenCards);
-            HandResult.HandResults result = HandEvaluator.GetHandResult(rank);
+        //     int rank = HandEvaluator.Evaluate7CardHand(sevenCards);
+        //     HandResult.HandResults result = HandEvaluator.GetHandResult(rank);
 
-            Console.WriteLine(
-                $"Player {players[i].PlayerId}: {FormatCard(players[i].HoleCard1)}, {FormatCard(players[i].HoleCard2)} " +
-                $"-> {result} (rank {rank})");
-        }
+        //     Console.WriteLine(
+        //         $"Player {players[i].PlayerId}: {FormatCard(players[i].HoleCard1)}, {FormatCard(players[i].HoleCard2)} " +
+        //         $"-> {result} (rank {rank})");
+        // }
 
-        Span<int> winners = stackalloc int[players.Length];
-        int winnersCount = ShowdownResolver.ResolveWinners(players, communityCards, winners);
 
-        Console.WriteLine();
-        if (winnersCount == 1)
-        {
-            Console.WriteLine($"Winner: Player {players[winners[0]].PlayerId}");
-        }
-        else
-        {
-            Console.WriteLine("Split pot between: ");
-            for (int i = 0; i < winnersCount; i++)
-            {
-                Console.Write($"Player {players[winners[i]].PlayerId}{(i < winners[i] - 1 ? ", " : "")}");
-                Console.WriteLine();
-            }
+        // Span<int> winners = stackalloc int[players.Length];
+        // int winnersCount = ShowdownResolver.ResolveWinners(players, communityCards, winners);
+
+        // Console.WriteLine();
+        // if (winnersCount == 1)
+        // {
+        //     Console.WriteLine($"Winner: Player {players[winners[0]].PlayerId}");
+        // }
+        // else
+        // {
+        //     Console.WriteLine("Split pot between: ");
+        //     for (int i = 0; i < winnersCount; i++)
+        //     {
+        //         Console.Write($"Player {players[winners[i]].PlayerId}{(i < winners[i] - 1 ? ", " : "")}");
+        //         Console.WriteLine();
+        //     }
                 
-        }
+        // }
 
     }
 
