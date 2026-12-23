@@ -5,16 +5,19 @@ using System.Text;
 
 namespace Poker.Core
 {
-    public static class Deck
+    public class Deck
     {
-        public static int numberofCards = 7;
-        public static Card[] dealtCards = new Card[numberofCards];
+        public Card[] CardDeck { get; } = new Card[52];
+        private int _cardDeckIndex = 0;
 
-        
-        public static Card[] customDealtCards = new Card[numberofCards];
-        public static Card[] CardDeck = new Card[52];
-        private static int cardDeckIndex = 0;
-        public static void PopulateDeck()
+        public int Remaining => CardDeck.Length - _cardDeckIndex;
+
+        public Deck()
+        {
+            PopulateDeck();
+        }
+
+        public void PopulateDeck()
         {
             int i = 0;
             foreach (Suit suit in Enum.GetValues(typeof(Suit)))
@@ -25,67 +28,135 @@ namespace Poker.Core
                     CardDeck[i++] = newCard;
                 }
             }
+            _cardDeckIndex = 0; //Populated.
         }
 
-        public static void ShuffleDeck()
+        public void ShuffleDeck()
         {
-            cardDeckIndex = 0; //reset the card deck index pointer to 0 whenever shuffle deck is called.
+            _cardDeckIndex = 0; //reset the card deck index pointer to 0 whenever shuffle deck is called.
             for (int i = CardDeck.Length - 1; i > 0; i--)
             {
-                int j = RandomNumberGenerator.GetInt32(i + 1);
-                Card temp = CardDeck[i];
-                CardDeck[i] = CardDeck[j];
-                CardDeck[j] = temp;
+                int j = RandomNumberGenerator.GetInt32(i + 1); //RNG.GetInt32 is cryptographically secure. Use this for multiplayer
+            
+                //Card temp = CardDeck[i];
+                //CardDeck[i] = CardDeck[j];
+                //CardDeck[j] = temp;
+
+                (CardDeck[i], CardDeck[j]) = (CardDeck[j], CardDeck[i]);
+
             }
         }
 
-        public static void DealCards(int numberOfCards)
+        public void ShuffleDeck(Random rng) //Use this for bot simulation
         {
-            //    dealtCards = new Card[numberOfCards];
-            for (int i = 0; i < numberOfCards; i++)
+            _cardDeckIndex = 0;
+            for (int i = CardDeck.Length - 1; i > 0; i--)
             {
-                dealtCards[i] = CardDeck[cardDeckIndex++];
-
-                //Array.Copy(CardDeck, i + 1, CardDeck, i, CardDeck.Length - (i + 1));
-
+                int j = rng.Next(i + 1);
+                (CardDeck[i], CardDeck[j]) = (CardDeck[j], CardDeck[i]);
             }
         }
 
-        public static void DealCustomCards(int numberOfCustomCards)
+        public Card Draw() //Draws one card from top of the deck.
         {
-            Card customCard1 = new Card(Rank.Three,      Suit.Spade);
-            Card customCard2 = new Card(Rank.Three,      Suit.Club);
-            Card customCard3 = new Card(Rank.Seven,     Suit.Spade);
-            Card customCard4 = new Card(Rank.Queen,     Suit.Club);
-            Card customCard5 = new Card(Rank.Ten,    Suit.Heart);
-            Card customCard6 = new Card(Rank.Two,    Suit.Spade);
-            Card customCard7 = new Card(Rank.Five,     Suit.Club);
-              
-            Card customCard11 = new Card(Rank.Three,   Suit.Heart);
-            Card customCard12 = new Card(Rank.Five,    Suit.Spade);
-            Card customCard13 = new Card(Rank.Ten,     Suit.Club);
-            Card customCard14 = new Card(Rank.Ace,     Suit.Spade);
-            Card customCard15 = new Card(Rank.Jack,     Suit.Heart);
-            Card customCard16 = new Card(Rank.Queen,   Suit.Diamond);
-            Card customCard17 = new Card(Rank.King,    Suit.Spade);
+            if (_cardDeckIndex >= CardDeck.Length)
+                throw new Exception("Deck is Empty");
 
-            //dealtCards[0] = customCard1;
-            //dealtCards[1] = customCard2;
-            //dealtCards[2] = customCard3;
-            //dealtCards[3] = customCard4;
-            //dealtCards[4] = customCard5;
-            //dealtCards[5] = customCard6;
-            //dealtCards[6] = customCard7;
-
-             dealtCards[0] = customCard11;
-            dealtCards[1] = customCard12;
-            dealtCards[2] = customCard13;
-            dealtCards[3] = customCard14;
-            dealtCards[4] = customCard15;
-            dealtCards[5] = customCard16;
-            dealtCards[6] = customCard17;
-
+            return CardDeck[_cardDeckIndex++];
         }
+
+        public void DealHoleCards(Span<Player> players) //gives each player one card at a time
+        {
+            for (int round = 0; round < 2; round++)
+            {
+                for (int i = 0; i < players.Length; i++)
+                {
+                    if (round == 0)
+                        players[i].HoleCard1 = Draw();
+                    else
+                        players[i].HoleCard2 = Draw();
+                }
+            }
+        }
+
+        // Deals flop (start=0, count=3), turn (start=3, count=1), or river (start=4, count=1)
+        public void DealCommunityCards(Span<Card> communityCards, int startIndex, int count, bool burn = true)
+        {
+            if (burn) Draw(); // Standard burn card
+
+            for (int i = 0; i < count; i++)
+            {
+                communityCards[startIndex + i] = Draw();
+            }
+        }
+
+        public void DealFullBoard(Span<Card> communityCards)
+        {
+            DealCommunityCards(communityCards, 0, 3); // Flop
+            DealCommunityCards(communityCards, 3, 1); // Turn
+            DealCommunityCards(communityCards, 4, 1); // River
+        }
+
+
+
+
+
+
+        //public static int numberofCards = 7;
+        //public Card[] dealtCards = new Card[numberofCards];
+
+        
+        //public static Card[] customDealtCards = new Card[numberofCards];
+        //private int cardDeckIndex = 0;
+        
+
+        
+
+        //public static void DealCards(int numberOfCards)
+        //{
+        //    //    dealtCards = new Card[numberOfCards];
+        //    for (int i = 0; i < numberOfCards; i++)
+        //    {
+        //        dealtCards[i] = CardDeck[cardDeckIndex++];
+
+        //    }
+        //}
+
+        //public static void DealCustomCards(int numberOfCustomCards)
+        //{
+        //    Card customCard1 = new Card(Rank.Three,      Suit.Spade);
+        //    Card customCard2 = new Card(Rank.Three,      Suit.Club);
+        //    Card customCard3 = new Card(Rank.Seven,     Suit.Spade);
+        //    Card customCard4 = new Card(Rank.Queen,     Suit.Club);
+        //    Card customCard5 = new Card(Rank.Ten,    Suit.Heart);
+        //    Card customCard6 = new Card(Rank.Two,    Suit.Spade);
+        //    Card customCard7 = new Card(Rank.Five,     Suit.Club);
+              
+        //    Card customCard11 = new Card(Rank.Three,   Suit.Heart);
+        //    Card customCard12 = new Card(Rank.Five,    Suit.Spade);
+        //    Card customCard13 = new Card(Rank.Ten,     Suit.Club);
+        //    Card customCard14 = new Card(Rank.Ace,     Suit.Spade);
+        //    Card customCard15 = new Card(Rank.Jack,     Suit.Heart);
+        //    Card customCard16 = new Card(Rank.Queen,   Suit.Diamond);
+        //    Card customCard17 = new Card(Rank.King,    Suit.Spade);
+
+        //    //dealtCards[0] = customCard1;
+        //    //dealtCards[1] = customCard2;
+        //    //dealtCards[2] = customCard3;
+        //    //dealtCards[3] = customCard4;
+        //    //dealtCards[4] = customCard5;
+        //    //dealtCards[5] = customCard6;
+        //    //dealtCards[6] = customCard7;
+
+        //     dealtCards[0] = customCard11;
+        //    dealtCards[1] = customCard12;
+        //    dealtCards[2] = customCard13;
+        //    dealtCards[3] = customCard14;
+        //    dealtCards[4] = customCard15;
+        //    dealtCards[5] = customCard16;
+        //    dealtCards[6] = customCard17;
+
+        //}
 
 
 
